@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { saveFile, toGpx } from '../darb/exports'
 import type { Lang, Trail } from './types'
 
 /** Shared by the desktop register and the phone sheet. */
@@ -79,10 +80,11 @@ export function Chips<V extends string>(props: {
 }
 
 /**
- * A Trail's outbound links: its Source's page, the route file, and Google Maps (its Start point,
- * or a search when none is published). `mapsFirst` leads with Maps as the main action.
+ * A Trail's outbound links: its Source's page, the route file, a GPX built from its Route lines,
+ * and Google Maps (its Start point, or a search when none is published). `mapsFirst` leads with Maps as the main action.
  */
-export function TrailLinks({ tr, lang, className, mapsFirst }: { tr: Trail; lang: Lang; className: string; mapsFirst?: boolean }) {
+export function TrailLinks(props: { tr: Trail; lang: Lang; className: string; lines?: [number, number][][]; mapsFirst?: boolean }) {
+  const { tr, lang, className, lines, mapsFirst } = props
   const { t } = useTranslation()
   const q = encodeURIComponent(`${tr.name.ar} ${tr.city?.ar || tr.region.ar}`)
   const maps = (
@@ -106,6 +108,20 @@ export function TrailLinks({ tr, lang, className, mapsFirst }: { tr: Trail; lang
       {t('link.kml')}
     </a>
   )
+  const name = tr.name[lang] || tr.name.ar
+  const gpx = !!lines?.length && (
+    <a
+      key="gpx"
+      href="#"
+      onClick={(e) => {
+        e.preventDefault()
+        const file = name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || tr.id
+        saveFile(`${file}.gpx`, toGpx(name, lines, tr.start, 'naifalassaf.sa/trails'), 'application/gpx+xml')
+      }}
+    >
+      {t('link.gpx')}
+    </a>
+  )
   const none = !tr.start && (
     <span key="none" className="none">
       {t('noStart')}
@@ -113,7 +129,7 @@ export function TrailLinks({ tr, lang, className, mapsFirst }: { tr: Trail; lang
   )
   return (
     <div className={className} onClick={(e) => e.stopPropagation()}>
-      {mapsFirst ? [maps, page, kml, none] : [page, kml, maps, none]}
+      {mapsFirst ? [maps, page, gpx, kml, none] : [page, gpx, kml, maps, none]}
     </div>
   )
 }
