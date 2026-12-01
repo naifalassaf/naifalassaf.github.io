@@ -291,7 +291,7 @@ export default function TrailsApp() {
               tr={tr}
               lang={lang}
               on={tr.id === selected}
-              hasRoute={Boolean(routes[tr.id]?.length)}
+              lines={routes[tr.id]}
               awayKm={sort === 'near' && me.pos && tr.start ? km(me.pos, tr.start) : null}
               onSelect={() => select(tr.id)}
             />
@@ -306,8 +306,9 @@ export default function TrailsApp() {
   )
 }
 
-function TrailItem(props: { tr: Trail; lang: Lang; on: boolean; hasRoute: boolean; awayKm: number | null; onSelect: () => void }) {
-  const { tr, lang, on, hasRoute, awayKm, onSelect } = props
+function TrailItem(props: { tr: Trail; lang: Lang; on: boolean; lines?: [number, number][][]; awayKm: number | null; onSelect: () => void }) {
+  const { tr, lang, on, lines, awayKm, onSelect } = props
+  const hasRoute = Boolean(lines?.length)
   const { t } = useTranslation()
   const other: Lang = lang === 'ar' ? 'en' : 'ar'
   const secondary = tr.name[other]
@@ -384,7 +385,7 @@ function TrailItem(props: { tr: Trail; lang: Lang; on: boolean; hasRoute: boolea
           </i>
         )}
       </div>
-      <TrailLinks tr={tr} lang={lang} className="links" />
+      <TrailLinks tr={tr} lang={lang} className="links" lines={lines} />
     </article>
   )
 }

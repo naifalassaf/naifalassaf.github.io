@@ -5,7 +5,7 @@ type Pt = [number, number] // [lat, lon]
 const xml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]!)
 
-export function toGpx(name: string, lines: Pt[][], start: Pt | null): string {
+export function toGpx(name: string, lines: Pt[][], start: Pt | null, creator = 'Darb mockup'): string {
   const wpt = start ? `  <wpt lat="${start[0]}" lon="${start[1]}"><name>${xml(name)} — start</name></wpt>\n` : ''
   const trk = lines.length
     ? `  <trk>\n    <name>${xml(name)}</name>\n${lines
@@ -13,7 +13,7 @@ export function toGpx(name: string, lines: Pt[][], start: Pt | null): string {
         .join('\n')}\n  </trk>\n`
     : ''
   return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Darb mockup" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="${xml(creator)}" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata><name>${xml(name)}</name></metadata>
 ${wpt}${trk}</gpx>
 `

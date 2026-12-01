@@ -252,7 +252,7 @@ export default function PhoneLayout(p: PhoneProps) {
               {sel.highM != null && <Stat label={t('stat.high')} value={num(lang, sel.highM, 0)} unit={t('unit.m')} />}
               {sel.duration && <Stat label={t('stat.time')} value={duration(sel.duration, lang, u)} />}
             </dl>
-            <TrailLinks tr={sel} lang={lang} className="links" mapsFirst />
+            <TrailLinks tr={sel} lang={lang} className="links" lines={p.routes[sel.id]} mapsFirst />
           </div>
         ) : filtersOpen ? (
           <div id="sheet-filters" className="filters fpage" role="region" aria-label={t('filters.toggle')}>
